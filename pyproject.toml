@@ -68,7 +68,9 @@ src = ["security_headers_scanner", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "S"]
-ignore = ["S101"]
+# Ruff's formatter owns physical line wrapping. E501 is intentionally omitted to
+# avoid churn in long, user-facing remediation text while still enforcing format.
+ignore = ["E501", "S101", "UP042"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["S105", "S106"]
@@ -79,4 +81,3 @@ strict = true
 warn_unreachable = true
 show_error_codes = true
 packages = ["security_headers_scanner"]
-
