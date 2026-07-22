@@ -1,0 +1,33 @@
+# syntax=docker/dockerfile:1
+#
+# Development image. Build from the repository root:
+#   docker build --file Docker/Dockerfile.dev --tag security-headers-scanner:dev .
+
+ARG PYTHON_VERSION=3.12
+
+FROM python:${PYTHON_VERSION}-slim-bookworm
+
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends \
+        build-essential \
+        libxml2-dev \
+        libxslt1-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 10001 scanner \
+    && useradd --create-home --uid 10001 --gid scanner --shell /bin/sh scanner
+
+WORKDIR /workspace
+
+COPY . .
+
+RUN python -m pip install --upgrade pip setuptools wheel \
+    && python -m pip install --editable ".[dev]"
+
+USER scanner:scanner
+
+CMD ["/bin/sh"]

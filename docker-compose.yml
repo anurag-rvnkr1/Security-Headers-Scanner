@@ -1,0 +1,47 @@
+name: security-headers-scanner
+
+services:
+  scanner:
+    build:
+      context: .
+      dockerfile: Docker/Dockerfile
+    image: security-headers-scanner:local
+    init: true
+    read_only: true
+    user: "10001:10001"
+    working_dir: /output
+    command: ["--help"]
+    environment:
+      PYTHONUNBUFFERED: "1"
+      HTTP_PROXY: ${HTTP_PROXY:-}
+      HTTPS_PROXY: ${HTTPS_PROXY:-}
+      NO_PROXY: ${NO_PROXY:-}
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    volumes:
+      - type: bind
+        source: ./reports
+        target: /output
+
+  dev:
+    profiles: ["dev"]
+    build:
+      context: .
+      dockerfile: Docker/Dockerfile.dev
+    image: security-headers-scanner:dev
+    init: true
+    user: "10001:10001"
+    working_dir: /workspace
+    environment:
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - type: bind
+        source: .
+        target: /workspace
+    stdin_open: true
+    tty: true
+    command: ["/bin/sh"]
