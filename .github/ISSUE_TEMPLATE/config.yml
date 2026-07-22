@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation and usage questions
+    url: https://github.com/anurag-rvnkr1/Security-Headers-Scanner#readme
+    about: Review the README and documentation before opening a support issue.
+  - name: Report a security vulnerability
+    url: https://github.com/anurag-rvnkr1/Security-Headers-Scanner/security/policy
+    about: Please use the private vulnerability-reporting process rather than a public issue.

@@ -1,0 +1,51 @@
+name: Container
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Docker/**"
+      - ".dockerignore"
+      - "docker-compose.yml"
+      - "pyproject.toml"
+      - "security_headers_scanner/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "Docker/**"
+      - ".dockerignore"
+      - "docker-compose.yml"
+      - "pyproject.toml"
+      - "security_headers_scanner/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and smoke-test images
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build production image
+        run: docker build --file Docker/Dockerfile --tag security-headers-scanner:ci .
+
+      - name: Smoke-test production CLI
+        run: docker run --rm security-headers-scanner:ci --help
+
+      - name: Build development image
+        run: docker build --file Docker/Dockerfile.dev --tag security-headers-scanner:dev-ci .
+
+      - name: Validate Compose configuration
+        run: docker compose config --quiet

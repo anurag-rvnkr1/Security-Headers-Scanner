@@ -1,0 +1,90 @@
+name: Bug report
+description: Report reproducible, non-security defects in Security Headers Scanner.
+title: "[Bug]: "
+labels:
+  - bug
+  - triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping improve Security Headers Scanner.
+
+        Do not report security vulnerabilities in a public issue. Follow the repository's security policy instead.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the observed behavior and why it is unexpected.
+      placeholder: A concise description of the failure.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Provide the smallest safe, deterministic set of steps that reproduces the issue.
+      placeholder: |
+        1. Run ...
+        2. Scan ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: Describe the result you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Sanitized command output
+      description: Paste relevant output, stack traces, or report fragments. Remove URLs, tokens, headers, and other sensitive data unless essential.
+      render: text
+
+  - type: input
+    id: version
+    attributes:
+      label: Security Headers Scanner version
+      description: Run `security-headers-scanner --version`.
+      placeholder: 1.0.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Installation method
+      options:
+        - pip or pipx
+        - Docker
+        - Source checkout
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include OS, Python version, and relevant proxy or TLS configuration. Redact sensitive values.
+      placeholder: |
+        OS: Ubuntu 24.04
+        Python: 3.12.x
+        Installation: pipx
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmation
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
+        - label: I have removed secrets and sensitive target details from this report.
+          required: true

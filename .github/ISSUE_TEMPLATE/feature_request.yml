@@ -1,0 +1,54 @@
+name: Feature request
+description: Propose a well-defined improvement to Security Headers Scanner.
+title: "[Feature]: "
+labels:
+  - enhancement
+  - triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Clear problem statements help us evaluate changes that keep the scanner accurate, safe, and maintainable.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What security-assessment or workflow problem are you encountering?
+      placeholder: I need to ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the desired behavior, CLI/API shape, and expected result.
+      placeholder: The scanner should ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Describe workarounds, existing tools, or other approaches you evaluated.
+
+  - type: textarea
+    id: security-impact
+    attributes:
+      label: Security and privacy impact
+      description: Explain how the change affects scan scope, outbound requests, target data, or report contents.
+      placeholder: The feature would ...
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmation
+      options:
+        - label: I searched existing issues and did not find an equivalent request.
+          required: true
+        - label: I will not include credentials, private target data, or sensitive report output.
+          required: true
