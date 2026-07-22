@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security Headers Assessment</title>
+  <style>
+    :root { color-scheme: light; --ink:#172033; --muted:#65708a; --line:#dfe5ef; --navy:#102a43; --blue:#1479d1; --red:#b42318; --amber:#b54708; --green:#087443; }
+    * { box-sizing:border-box } body { margin:0; background:#f5f7fb; color:var(--ink); font:14px/1.5 Inter, ui-sans-serif, system-ui, sans-serif; }
+    main { max-width:1200px; margin:32px auto; background:#fff; padding:42px; box-shadow:0 8px 30px #17203312; } h1 { margin:0; color:var(--navy); font-size:30px; } h2 { margin-top:36px; color:var(--navy); }
+    .muted { color:var(--muted) }.cards { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:26px 0; }.card { border:1px solid var(--line); border-radius:10px; padding:16px; }.card strong { display:block; font-size:22px; color:var(--navy) }
+    table { width:100%; border-collapse:collapse; font-size:13px } th { background:#eef4fb; text-align:left; color:var(--navy) } th,td { padding:11px; vertical-align:top; border:1px solid var(--line) }.critical,.high { color:var(--red); font-weight:700 }.medium { color:var(--amber); font-weight:700 }.low { color:var(--green); font-weight:700 }
+    .bar { height:10px; background:#e7edf5; border-radius:20px; overflow:hidden }.bar span { display:block; height:100%; background:var(--blue) }.matrix { display:flex; gap:8px; flex-wrap:wrap }.pill { padding:5px 9px; border-radius:100px; background:#eef4fb; color:var(--navy); font-weight:600 }
+    @media print { body { background:white } main { max-width:none; margin:0; padding:0; box-shadow:none } @page { margin:14mm } } @media(max-width:700px) { main { margin:0; padding:20px }.cards { grid-template-columns:repeat(2,1fr) } }
+  </style>
+</head>
+<body><main>
+  <header><h1>Security Headers Assessment</h1><p class="muted">Generated {{ result.scanned_at.isoformat() }} · Target: {{ result.target_url }}</p></header>
+  {% if result.error %}<h2>Scan error</h2><p>{{ result.error.kind }} — {{ result.error.message }}</p>{% else %}
+  <section class="cards"><div class="card"><span class="muted">Security score</span><strong>{{ result.score.value }}/100</strong><div class="bar"><span style="width:{{ result.score.value }}%"></span></div></div><div class="card"><span class="muted">Grade</span><strong>{{ result.score.grade.value }}</strong></div><div class="card"><span class="muted">Risk rating</span><strong>{{ result.score.risk.value|title }}</strong></div><div class="card"><span class="muted">Response time</span><strong>{{ result.response_time_ms }} ms</strong></div></section>
+  <p><strong>Final URL:</strong> {{ result.final_url }}<br><strong>Protocol:</strong> HTTP {{ result.http_version }} · <strong>Status:</strong> {{ result.status_code }}</p>
+  <h2>Risk matrix</h2><div class="matrix">{% for finding in result.assessments %}<span class="pill">{{ finding.risk|upper }}: {{ finding.header }}</span>{% endfor %}</div>
+  <h2>Header findings</h2><table><thead><tr><th>Header</th><th>State</th><th>Risk</th><th>Current value</th><th>Recommendation</th><th>Mitigation</th></tr></thead><tbody>{% for finding in result.assessments %}<tr><td>{{ finding.header }}</td><td>{{ finding.state|upper }}</td><td class="{{ finding.risk }}">{{ finding.risk|upper }}</td><td>{{ finding.current_value or '—' }}</td><td>{{ finding.recommended_value }}</td><td>{{ finding.mitigation }}</td></tr>{% endfor %}</tbody></table>
+  <h2>Request timeline</h2><p>Scan started {{ result.scanned_at.isoformat() }} · response completed in {{ result.response_time_ms }} ms{% if result.redirect_chain %} · {{ result.redirect_chain|length }} redirect(s) followed{% endif %}.</p>
+  {% endif %}
+</main></body></html>

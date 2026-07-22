@@ -1,0 +1,34 @@
+"""Weighted scoring policy for security header assessments."""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+
+from security_headers_scanner.models.scan import Grade, RiskLevel, Score
+
+
+def calculate_score(assessments: Iterable[dict[str, object]]) -> Score:
+    """Calculate a 0--100 score from portable assessment dictionaries.
+
+    Passing findings earn their configured weight; weak findings receive half credit.
+    This keeps scoring transparent and independent from a report implementation.
+    """
+    records = list(assessments)
+    total = sum(int(record.get("weight", 0)) for record in records) or 1
+    earned = 0.0
+    highest = RiskLevel.INFO
+    ranking = {RiskLevel.INFO: 0, RiskLevel.LOW: 1, RiskLevel.MEDIUM: 2, RiskLevel.HIGH: 3, RiskLevel.CRITICAL: 4}
+    for record in records:
+        weight = int(record.get("weight", 0))
+        state = str(record.get("state", "missing")).lower()
+        if state in {"found", "recommended"}:
+            earned += weight
+        elif state == "weak":
+            earned += weight * 0.5
+        risk = RiskLevel(str(record.get("risk", RiskLevel.INFO.value)).lower())
+        if ranking[risk] > ranking[highest]:
+            highest = risk
+    value = round((earned / total) * 100)
+    grade = Grade.A_PLUS if value >= 97 else Grade.A if value >= 90 else Grade.B if value >= 80 else Grade.C if value >= 70 else Grade.D if value >= 60 else Grade.F
+    risk = RiskLevel.LOW if value >= 90 else RiskLevel.MEDIUM if value >= 70 else RiskLevel.HIGH if value >= 40 else RiskLevel.CRITICAL
+    return Score(value=value, grade=grade, risk=risk, passing_weight=round(earned), total_weight=total)
