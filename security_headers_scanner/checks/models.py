@@ -111,6 +111,7 @@ class HeaderAssessment:
         return {
             "header": self.header,
             "state": self.state.value,
+            "risk": self.risk_level.value,
             "risk_level": self.risk_level.value,
             "severity": self.risk_level.value,
             "current_value": self.current_value,

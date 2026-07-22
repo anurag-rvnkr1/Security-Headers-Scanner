@@ -20,7 +20,7 @@ class AddressFamily(str, Enum):
 class RiskLevel(str, Enum):
     """Ordered risk levels exposed by a scan."""
 
-    INFO = "info"
+    INFORMATIONAL = "informational"
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
