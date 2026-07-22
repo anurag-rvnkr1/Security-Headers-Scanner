@@ -1,0 +1,40 @@
+# Source-control and CI metadata
+.git
+.github
+
+# Python build, test, and editor artefacts
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Local reports and runtime output
+reports/
+artifacts/
+
+# Local configuration and credentials must never become image layers.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# Operating-system and IDE files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
