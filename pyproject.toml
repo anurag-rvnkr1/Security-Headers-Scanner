@@ -1,0 +1,82 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "security-headers-scanner"
+version = "1.0.0"
+description = "Production-grade HTTP security header assessment for modern web applications."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Security-Headers-Scanner Contributors" }]
+keywords = ["security", "http", "headers", "owasp", "scanner", "appsec"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+]
+dependencies = [
+  "beautifulsoup4>=4.12.3",
+  "httpx[http2]>=0.27.0,<1.0.0",
+  "jinja2>=3.1.4",
+  "lxml>=5.2.2",
+  "pydantic>=2.7.4,<3.0.0",
+  "PyYAML>=6.0.2",
+  "requests>=2.32.3",
+  "rich>=13.7.1",
+  "tabulate>=0.9.0",
+  "typer>=0.12.3,<1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "mypy>=1.10.1",
+  "pytest>=8.2.2",
+  "pytest-cov>=5.0.0",
+  "respx>=0.21.1",
+  "ruff>=0.5.0",
+]
+
+[project.scripts]
+security-headers-scanner = "security_headers_scanner.cli.app:main"
+
+[project.urls]
+Homepage = "https://github.com/anurag-rvnkr1/Security-Headers-Scanner"
+Documentation = "https://github.com/anurag-rvnkr1/Security-Headers-Scanner/tree/main/docs"
+Issues = "https://github.com/anurag-rvnkr1/Security-Headers-Scanner/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["security_headers_scanner"]
+
+[tool.pytest.ini_options]
+addopts = "--strict-markers --cov=security_headers_scanner --cov-report=term-missing --cov-fail-under=90"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["security_headers_scanner"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["security_headers_scanner", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+show_error_codes = true
+packages = ["security_headers_scanner"]
+
