@@ -50,7 +50,9 @@ class ScanOptions(BaseModel):
     max_redirects: int = Field(default=10, ge=0, le=20)
     verify_tls: bool = True
     proxy: str | None = None
-    user_agent: str = "Security-Headers-Scanner/1.0 (+https://github.com/anurag-rvnkr1/Security-Headers-Scanner)"
+    user_agent: str = (
+        "Security-Headers-Scanner/1.0 (+https://github.com/anurag-rvnkr1/Security-Headers-Scanner)"
+    )
     request_headers: dict[str, str] = Field(default_factory=dict)
     address_family: AddressFamily = AddressFamily.AUTO
     allow_private_network: bool = False

@@ -13,13 +13,16 @@ def render_terminal(result: ScanResult, console: Console | None = None) -> None:
     """Display a concise assessment and actionable findings in the terminal."""
     console = console or Console()
     if result.error:
-        console.print(Panel.fit(
-            f"[bold red]{result.error.kind.replace('_', ' ').title()}[/bold red]\n{result.error.message}",
-            title="Scan failed",
-            border_style="red",
-        ))
+        console.print(
+            Panel.fit(
+                f"[bold red]{result.error.kind.replace('_', ' ').title()}[/bold red]\n{result.error.message}",
+                title="Scan failed",
+                border_style="red",
+            )
+        )
         return
-    assert result.score is not None
+    if result.score is None:
+        raise ValueError("successful scan results must include a score")
     score = result.score
     score_style = "green" if score.value >= 90 else "yellow" if score.value >= 70 else "red"
     summary = (
@@ -37,7 +40,9 @@ def render_terminal(result: ScanResult, console: Console | None = None) -> None:
     table.add_column("Current value", overflow="fold")
     for finding in result.assessments:
         risk = str(finding.get("risk", "info")).upper()
-        style = {"CRITICAL": "bold red", "HIGH": "red", "MEDIUM": "yellow", "LOW": "green"}.get(risk, "cyan")
+        style = {"CRITICAL": "bold red", "HIGH": "red", "MEDIUM": "yellow", "LOW": "green"}.get(
+            risk, "cyan"
+        )
         table.add_row(
             str(finding.get("header", "")),
             str(finding.get("state", "")).replace("_", " ").upper(),

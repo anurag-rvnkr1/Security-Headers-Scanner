@@ -37,7 +37,10 @@ def _load_file(path: Path) -> dict[str, Any]:
         return {}
     if not isinstance(loaded, dict):
         raise ValueError("configuration root must be a mapping")
-    return loaded.get("scanner", loaded)
+    candidate = loaded.get("scanner", loaded)
+    if not isinstance(candidate, dict):
+        raise ValueError("scanner configuration must be a mapping")
+    return {str(key): value for key, value in candidate.items()}
 
 
 def _environment_values() -> dict[str, Any]:
@@ -49,7 +52,9 @@ def _environment_values() -> dict[str, Any]:
     return mapping
 
 
-def load_settings(path: Path | None = None, overrides: dict[str, Any] | None = None) -> ScannerSettings:
+def load_settings(
+    path: Path | None = None, overrides: dict[str, Any] | None = None
+) -> ScannerSettings:
     """Load settings with documented precedence and typed validation."""
     values: dict[str, Any] = {}
     if path is not None:

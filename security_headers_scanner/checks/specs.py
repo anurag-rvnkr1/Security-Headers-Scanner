@@ -9,19 +9,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
-
 OWASP_SECURE_HEADERS: Final = "https://owasp.org/www-project-secure-headers/"
 OWASP_CSP: Final = (
-    "https://cheatsheetseries.owasp.org/cheatsheets/"
-    "Content_Security_Policy_Cheat_Sheet.html"
+    "https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html"
 )
 OWASP_CORS: Final = (
-    "https://cheatsheetseries.owasp.org/cheatsheets/"
-    "Cross-Origin_Resource_Sharing_Cheat_Sheet.html"
+    "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Origin_Resource_Sharing_Cheat_Sheet.html"
 )
 OWASP_SESSION_MANAGEMENT: Final = (
-    "https://cheatsheetseries.owasp.org/cheatsheets/"
-    "Session_Management_Cheat_Sheet.html"
+    "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
 )
 
 

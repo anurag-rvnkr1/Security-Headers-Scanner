@@ -5,7 +5,6 @@ from __future__ import annotations
 from .helpers import HeaderBag, make_assessment, parse_integer, parse_semicolon_directives
 from .models import AnalysisContext, AssessmentState, HeaderAssessment, RiskLevel
 
-
 _HSTS_MINIMUM_SECONDS = 15_552_000  # 180 days
 _HSTS_RECOMMENDED_SECONDS = 31_536_000  # one year
 

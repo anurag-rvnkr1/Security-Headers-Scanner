@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import ipaddress
 import logging
 import time
+from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 import httpx
@@ -29,57 +31,74 @@ class SecurityHeadersScanner:
             validate_target_url(target_url)
             return self._scan(options)
         except ScannerError as exc:
-            return ScanResult(target_url=target_url, error=ScanError(kind="validation_error", message=str(exc)))
+            return ScanResult(
+                target_url=target_url, error=ScanError(kind="validation_error", message=str(exc))
+            )
         except httpx.HTTPError as exc:
             return ScanResult(target_url=target_url, error=self._network_error(exc))
         except Exception:  # pragma: no cover - final safety boundary
             LOGGER.exception("Unexpected scanner failure")
             return ScanResult(
                 target_url=target_url,
-                error=ScanError(kind="unexpected_error", message="an unexpected error interrupted the scan"),
+                error=ScanError(
+                    kind="unexpected_error", message="an unexpected error interrupted the scan"
+                ),
             )
 
-    def scan_url(self, url: str, **overrides: object) -> ScanResult:
+    def scan_url(self, url: str, **overrides: Any) -> ScanResult:
         """Convenience wrapper for callers that do not need ``ScanOptions`` directly."""
-        return self.scan(ScanOptions(url=url, **overrides))
+        return self.scan(ScanOptions.model_validate({"url": url, **overrides}))
 
     def _scan(self, options: ScanOptions) -> ScanResult:
         request_headers = {"User-Agent": options.user_agent, **options.request_headers}
         local_address = self._local_address(options.address_family)
         transport = httpx.HTTPTransport(retries=0, local_address=local_address)
-        client_args: dict[str, object] = {
-            "timeout": httpx.Timeout(options.timeout_seconds),
-            "verify": options.verify_tls,
-            "follow_redirects": False,
-            "max_redirects": options.max_redirects,
-            "headers": request_headers,
-            "transport": transport,
-            "trust_env": False,
-        }
-        if options.proxy:
-            client_args["proxy"] = options.proxy
 
         redirect_chain: list[str] = []
         current_url = str(options.url)
         resolved: list[str] = []
         started = time.perf_counter()
-        with httpx.Client(**client_args) as client:
+        with httpx.Client(
+            timeout=httpx.Timeout(options.timeout_seconds),
+            verify=options.verify_tls,
+            follow_redirects=False,
+            max_redirects=options.max_redirects,
+            headers=request_headers,
+            transport=transport,
+            trust_env=False,
+            proxy=options.proxy,
+        ) as client:
             for redirect_count in range(options.max_redirects + 1):
                 hostname = urlsplit(current_url).hostname
                 if hostname is None:
                     raise TargetValidationError("redirect target has no hostname")
                 resolved.extend(
-                    resolve_public_addresses(hostname, options.address_family, options.allow_private_network)
+                    resolve_public_addresses(
+                        hostname, options.address_family, options.allow_private_network
+                    )
                 )
                 response = self._request_with_retries(client, current_url, options.retries)
-                if not options.follow_redirects or response.status_code not in REDIRECT_STATUS_CODES:
+                if (
+                    not options.follow_redirects
+                    or response.status_code not in REDIRECT_STATUS_CODES
+                ):
                     return self._result_from_response(
-                        current_url, response, started, redirect_chain, sorted(set(resolved)), options.analysis_workers
+                        current_url,
+                        response,
+                        started,
+                        redirect_chain,
+                        sorted(set(resolved)),
+                        options.analysis_workers,
                     )
                 location = response.headers.get("location")
                 if not location:
                     return self._result_from_response(
-                        current_url, response, started, redirect_chain, sorted(set(resolved)), options.analysis_workers
+                        current_url,
+                        response,
+                        started,
+                        redirect_chain,
+                        sorted(set(resolved)),
+                        options.analysis_workers,
                     )
                 redirect_chain.append(str(response.url))
                 current_url = urljoin(str(response.url), location)
@@ -97,7 +116,12 @@ class SecurityHeadersScanner:
                 response = client.get(url)
                 if response.status_code not in retryable_statuses or attempt == retries:
                     return response
-            except (httpx.ConnectError, httpx.ConnectTimeout, httpx.ReadTimeout, httpx.ProxyError) as exc:
+            except (
+                httpx.ConnectError,
+                httpx.ConnectTimeout,
+                httpx.ReadTimeout,
+                httpx.ProxyError,
+            ) as exc:
                 last_error = exc
                 if attempt == retries:
                     raise
@@ -142,7 +166,12 @@ class SecurityHeadersScanner:
 
     @staticmethod
     def _local_address(family: AddressFamily) -> str | None:
-        return {AddressFamily.AUTO: None, AddressFamily.IPV4: "0.0.0.0", AddressFamily.IPV6: "::"}[family]
+        # Outbound httpx socket preference (not a listening bind).
+        if family is AddressFamily.AUTO:
+            return None
+        if family is AddressFamily.IPV4:
+            return str(ipaddress.IPv4Address(0))
+        return str(ipaddress.IPv6Address(0))
 
     @staticmethod
     def _network_error(error: httpx.HTTPError) -> ScanError:
@@ -158,5 +187,7 @@ class SecurityHeadersScanner:
             if isinstance(error, error_type):
                 return ScanError(kind=values[0], message=values[1], retryable=values[2])
         if isinstance(error, httpx.TransportError):
-            return ScanError(kind="transport_error", message="network transport failure", retryable=True)
+            return ScanError(
+                kind="transport_error", message="network transport failure", retryable=True
+            )
         return ScanError(kind="request_error", message="HTTP request failed", retryable=False)

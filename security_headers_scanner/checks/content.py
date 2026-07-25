@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 
 from .helpers import HeaderBag, make_assessment, split_quoted
 from .models import AnalysisContext, AssessmentState, HeaderAssessment, RiskLevel
-
 
 _CSP_DIRECTIVE_NAME = re.compile(r"^[a-z][a-z0-9-]*$", re.IGNORECASE)
 _PERMISSIONS_DIRECTIVE = re.compile(
@@ -71,7 +71,7 @@ def _all_policies_lack(policies: list[dict[str, list[str]]], directive: str) -> 
 
 
 def _policy_has_unsafe_source(
-    policies: list[dict[str, list[str]]], predicate: callable
+    policies: list[dict[str, list[str]]], predicate: Callable[[str], bool]
 ) -> bool:
     """Detect a dangerous script/default source in any delivered policy.
 
@@ -224,9 +224,7 @@ def check_content_security_policy_report_only(
             score_factor=0.9,
             evidence=errors,
         )
-    has_reporting = any(
-        "report-to" in policy or "report-uri" in policy for policy in policies
-    )
+    has_reporting = any("report-to" in policy or "report-uri" in policy for policy in policies)
     if not has_reporting:
         return make_assessment(
             header_name,
@@ -519,7 +517,9 @@ def check_permissions_policy(headers: HeaderBag, context: AnalysisContext) -> He
             state=AssessmentState.WEAK,
             risk=RiskLevel.MEDIUM,
             current_value=current,
-            explanation="Permissions-Policy grants every origin access to: " + ", ".join(wildcard_features) + ".",
+            explanation="Permissions-Policy grants every origin access to: "
+            + ", ".join(wildcard_features)
+            + ".",
             mitigation="Replace wildcard allowlists with () or a minimal, documented origin allowlist.",
             score_factor=0.35,
             evidence=tuple(f"{feature}=*" for feature in wildcard_features),
@@ -542,7 +542,9 @@ def check_permissions_policy(headers: HeaderBag, context: AnalysisContext) -> He
         state=AssessmentState.FOUND,
         risk=RiskLevel.LOW,
         current_value=current,
-        explanation="Permissions-Policy is syntactically valid but does not explicitly deny: " + ", ".join(missing) + ".",
+        explanation="Permissions-Policy is syntactically valid but does not explicitly deny: "
+        + ", ".join(missing)
+        + ".",
         mitigation="Disable browser features that the application does not need with an empty allowlist ().",
         score_factor=0.8,
     )

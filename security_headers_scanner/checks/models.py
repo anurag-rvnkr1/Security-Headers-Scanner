@@ -7,9 +7,10 @@ report renderer without coupling it to a particular HTTP client.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Mapping
+from typing import Any
 
 
 class AssessmentState(str, Enum):

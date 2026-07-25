@@ -6,7 +6,7 @@ import json
 import re
 from collections.abc import Iterable, Mapping, Sequence
 from email.utils import parsedate_to_datetime
-from typing import Any
+from typing import Any, cast
 
 from .models import AnalysisContext, AssessmentState, HeaderAssessment, RiskLevel
 from .specs import get_spec
@@ -37,10 +37,12 @@ class HeaderBag:
     ) -> Iterable[tuple[Any, Any]]:
         multi_items = getattr(headers, "multi_items", None)
         if callable(multi_items):
-            return multi_items()
+            return cast(Iterable[tuple[Any, Any]], multi_items())
         items = getattr(headers, "items", None)
         if callable(items):
-            return items()
+            return cast(Iterable[tuple[Any, Any]], items())
+        if isinstance(headers, Mapping):
+            return headers.items()
         return headers
 
     @staticmethod
@@ -211,8 +213,6 @@ def is_past_http_date(value: str) -> bool | None:
     try:
         parsed = parsedate_to_datetime(value)
     except (TypeError, ValueError, IndexError, OverflowError):
-        return None
-    if parsed is None:
         return None
     from datetime import UTC, datetime
 

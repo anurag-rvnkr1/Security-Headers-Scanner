@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from bs4 import BeautifulSoup
-
+from bs4 import BeautifulSoup, Tag
 
 HEADER_SIGNATURES: dict[str, tuple[str, ...]] = {
     "cloudflare": ("Cloudflare",),
@@ -24,11 +23,19 @@ def fingerprint_technologies(headers: dict[str, str], body: str) -> list[str]:
                 found.add(signature)
     if body:
         soup = BeautifulSoup(body, "lxml")
-        generator = soup.find("meta", attrs={"name": lambda value: value and value.lower() == "generator"})
-        if generator and generator.get("content"):
-            found.add(f"generator:{generator['content']}")
+        generator = soup.find(
+            "meta", attrs={"name": lambda value: value and value.lower() == "generator"}
+        )
+        if isinstance(generator, Tag):
+            content = generator.get("content")
+            if content:
+                found.add(f"generator:{content if isinstance(content, str) else content[0]}")
         html = body.lower()
-        for token, name in (("wp-content/", "WordPress"), ("__next", "Next.js"), ("/static/react", "React")):
+        for token, name in (
+            ("wp-content/", "WordPress"),
+            ("__next", "Next.js"),
+            ("/static/react", "React"),
+        ):
             if token in html:
                 found.add(name)
     return sorted(found, key=str.lower)

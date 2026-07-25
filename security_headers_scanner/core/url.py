@@ -6,7 +6,10 @@ import ipaddress
 import socket
 from urllib.parse import urlsplit
 
-from security_headers_scanner.core.exceptions import PrivateNetworkTargetError, TargetValidationError
+from security_headers_scanner.core.exceptions import (
+    PrivateNetworkTargetError,
+    TargetValidationError,
+)
 from security_headers_scanner.models.scan import AddressFamily
 
 
@@ -33,7 +36,7 @@ def resolve_public_addresses(
     except socket.gaierror as exc:
         raise TargetValidationError("DNS resolution failed for target host") from exc
 
-    addresses = sorted({record[4][0] for record in records})
+    addresses = sorted({str(record[4][0]) for record in records})
     if not addresses:
         raise TargetValidationError("target host has no usable addresses")
     if not allow_private_network:

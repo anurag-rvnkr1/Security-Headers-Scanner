@@ -11,4 +11,3 @@ class TargetValidationError(ScannerError):
 
 class PrivateNetworkTargetError(TargetValidationError):
     """Raised when an SSRF-sensitive target resolves to a non-public address."""
-

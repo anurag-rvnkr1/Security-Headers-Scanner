@@ -14,7 +14,19 @@ def calculate_score(assessments: Iterable[dict[str, object]]) -> Score:
     This keeps scoring transparent and independent from a report implementation.
     """
     records = list(assessments)
-    total = sum(int(record.get("weight", 0)) for record in records) or 1
+
+    def _as_int(value: object, default: int = 0) -> int:
+        if isinstance(value, bool):
+            return int(value)
+        if isinstance(value, int):
+            return value
+        if isinstance(value, float):
+            return int(value)
+        if isinstance(value, str) and value.strip().lstrip("-").isdigit():
+            return int(value)
+        return default
+
+    total = sum(_as_int(record.get("weight", 0)) for record in records) or 1
     earned = 0.0
     highest = RiskLevel.INFORMATIONAL
     ranking = {
@@ -25,11 +37,11 @@ def calculate_score(assessments: Iterable[dict[str, object]]) -> Score:
         RiskLevel.CRITICAL: 4,
     }
     for record in records:
-        weight = int(record.get("weight", 0))
+        weight = _as_int(record.get("weight", 0))
         state = str(record.get("state", "missing")).lower()
         factor = record.get("score_factor")
-        if isinstance(factor, (int, float)):
-            earned += weight * factor
+        if isinstance(factor, (int, float)) and not isinstance(factor, bool):
+            earned += weight * float(factor)
         elif state in {"found", "recommended"}:
             earned += weight
         elif state == "weak":
@@ -39,12 +51,26 @@ def calculate_score(assessments: Iterable[dict[str, object]]) -> Score:
             highest = risk
     value = round((earned / total) * 100)
     grade = (
-        Grade.A_PLUS if value >= 97 else Grade.A if value >= 90 else Grade.B if value >= 80
-        else Grade.C if value >= 70 else Grade.D if value >= 60 else Grade.F
+        Grade.A_PLUS
+        if value >= 97
+        else Grade.A
+        if value >= 90
+        else Grade.B
+        if value >= 80
+        else Grade.C
+        if value >= 70
+        else Grade.D
+        if value >= 60
+        else Grade.F
     )
     risk = (
-        RiskLevel.LOW if value >= 90 else RiskLevel.MEDIUM if value >= 70
-        else RiskLevel.HIGH if value >= 40 else RiskLevel.CRITICAL
+        RiskLevel.LOW
+        if value >= 90
+        else RiskLevel.MEDIUM
+        if value >= 70
+        else RiskLevel.HIGH
+        if value >= 40
+        else RiskLevel.CRITICAL
     )
     return Score(
         value=value,

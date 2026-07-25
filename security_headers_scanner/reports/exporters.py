@@ -20,7 +20,9 @@ def result_payload(result: ScanResult) -> dict[str, object]:
     return result.model_dump(mode="json")
 
 
-def export_reports(result: ScanResult, output_directory: Path, formats: set[ReportFormat]) -> list[Path]:
+def export_reports(
+    result: ScanResult, output_directory: Path, formats: set[ReportFormat]
+) -> list[Path]:
     """Write selected formats atomically enough for normal CLI use and return paths."""
     output_directory.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
@@ -44,8 +46,16 @@ def _extension(report_format: ReportFormat) -> str:
 
 def _write_csv(result: ScanResult, path: Path) -> None:
     fields = [
-        "header", "state", "risk", "current_value", "recommended_value", "explanation",
-        "mitigation", "owasp_reference", "browser_compatibility", "weight",
+        "header",
+        "state",
+        "risk",
+        "current_value",
+        "recommended_value",
+        "explanation",
+        "mitigation",
+        "owasp_reference",
+        "browser_compatibility",
+        "weight",
     ]
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
@@ -54,12 +64,14 @@ def _write_csv(result: ScanResult, path: Path) -> None:
 
 
 def _render_markdown(result: ScanResult) -> str:
-    payload = result_payload(result)
     lines = ["# Security Headers Assessment", "", f"**Target:** {result.target_url}"]
     if result.error:
-        return "\n".join(lines + [f"", f"**Error:** {result.error.kind} — {result.error.message}", ""])
+        return "\n".join(
+            lines + ["", f"**Error:** {result.error.kind} — {result.error.message}", ""]
+        )
     score = result.score
-    assert score is not None
+    if score is None:
+        raise ValueError("successful scan results must include a score")
     lines += [
         f"**Final URL:** {result.final_url}",
         f"**Score:** {score.value}/100 ({score.grade.value}) · **Risk:** {score.risk.value.title()}",
@@ -92,4 +104,6 @@ def _render_html(result: ScanResult) -> str:
         autoescape=select_autoescape(["html", "xml"]),
         undefined=StrictUndefined,
     )
-    return environment.get_template("report.html.j2").render(result=result, payload=result_payload(result))
+    return environment.get_template("report.html.j2").render(
+        result=result, payload=result_payload(result)
+    )
