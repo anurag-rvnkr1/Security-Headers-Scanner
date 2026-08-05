@@ -1,7 +1,7 @@
 # 🛡️ Security-Headers-Scanner
 <div align="center">
 
-**Enterprise-grade HTTP Security Header Assessment Toolkit**
+**Enterprise-grade HTTP Security Header Assessment Toolkit**.
 
 *Analyze, validate, and report HTTP security headers using OWASP recommendations and modern browser security standards.*
 
