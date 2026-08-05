@@ -36,7 +36,7 @@ responsible disclosures require it.
 - Preserve a no-telemetry, local-first default.
 - Keep scanning authorization explicit and protect private network boundaries.
 - Prefer documented, standards-driven decisions over opaque heuristics.
-- Maintain backward-compatible report schemas within each major version.
+- Maintain backward-compatible report schemas within each major version...
 
 Feature proposals are welcome through GitHub issues. Security vulnerabilities
 should follow [SECURITY.md](SECURITY.md), not the public issue tracker.
