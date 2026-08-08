@@ -36,9 +36,9 @@ The scanner evaluates a target against modern security best practices, explains 
 * ⏱ Configurable Timeouts
 * 📄 HTML Report Generation
 * 📋 JSON Export
-* 📝 Markdown Report
-* 📊 CSV Export
-* 🎨 Rich Terminal Output
+* 📝 Markdown Reports
+* 📊 CSV Exports
+* 🎨 Rich Terminal Outputs
 * 📈 Security Recommendations
 * 🔒 TLS Certificate Validation
 * 📦 Docker Support
