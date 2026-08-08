@@ -355,7 +355,7 @@ If you find this project useful:
 * 🍴 Fork the project
 * 🐛 Report issues
 * 💡 Suggest new features
-* 🤝 Contribute improvements
+* 🤝 Contribute improvements if needed
 
 ---
 
